@@ -1,5 +1,3 @@
-import gzip
-import pickle
 from pathlib import Path
 
 import numpy as np
@@ -78,17 +76,22 @@ def vectorized_result(j: int, num_classes: int = 10) -> np.ndarray:
     e[j] = 1.0
     return e
 
-
 def load_mnist(data_dir: str | Path = "./data"):
-    """Load the MNIST dataset as (training_data, validation_data, test_data)."""
-    data_file = Path(data_dir) / "mnist.pkl.gz"
-    url = (
-        "https://github.com/mnielsen/neural-networks-and-deep-learning/"
-        "raw/master/data/mnist.pkl.gz"
-    )
+    """Load MNIST safely from compressed NumPy (.npz) format without pickle."""
+    data_file = Path(data_dir) / "mnist.npz"
+    url = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz"
     check_and_download(data_file, url)
-    with gzip.open(data_file, "rb") as f:
-        training_data, validation_data, test_data = pickle.load(f, encoding="latin1")
+    with np.load(data_file, allow_pickle=False) as f:
+        x_train, y_train = f["x_train"], f["y_train"]
+        x_test, y_test = f["x_test"], f["y_test"]
+
+    # Normalize pixel values to [0, 1] and split 50k train / 10k validation
+    x_train = x_train.reshape(-1, 784).astype(np.float32) / 255.0
+    x_test = x_test.reshape(-1, 784).astype(np.float32) / 255.0
+
+    training_data = (x_train[:50000], y_train[:50000])
+    validation_data = (x_train[50000:], y_train[50000:])
+    test_data = (x_test, y_test)
     return training_data, validation_data, test_data
 
 
