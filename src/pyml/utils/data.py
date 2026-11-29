@@ -76,6 +76,7 @@ def vectorized_result(j: int, num_classes: int = 10) -> np.ndarray:
     e[j] = 1.0
     return e
 
+
 def load_mnist(data_dir: str | Path = "./data"):
     """Load MNIST safely from compressed NumPy (.npz) format without pickle."""
     data_file = Path(data_dir) / "mnist.npz"

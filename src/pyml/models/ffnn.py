@@ -109,18 +109,13 @@ class Network:
         nabla_w = [np.zeros(w.shape) for w in self.weights]
         for x, y in mini_batch:
             delta_nabla_b, delta_nabla_w = self.backprop(x, y)
-            nabla_b = [
-                nb + dnb for nb, dnb in zip(nabla_b, delta_nabla_b, strict=True)
-            ]
-            nabla_w = [
-                nw + dnw for nw, dnw in zip(nabla_w, delta_nabla_w, strict=True)
-            ]
+            nabla_b = [nb + dnb for nb, dnb in zip(nabla_b, delta_nabla_b, strict=True)]
+            nabla_w = [nw + dnw for nw, dnw in zip(nabla_w, delta_nabla_w, strict=True)]
 
         scale = 1.0 - eta * (lmbda / n)
         step = eta / len(mini_batch)
         self.weights = [
-            scale * w - step * nw
-            for w, nw in zip(self.weights, nabla_w, strict=True)
+            scale * w - step * nw for w, nw in zip(self.weights, nabla_w, strict=True)
         ]
         self.biases = [
             b - step * nb for b, nb in zip(self.biases, nabla_b, strict=True)
@@ -169,8 +164,10 @@ class Network:
             if convert:
                 y = vectorized_result(int(y), num_classes=num_classes)
             cost += self.cost.fn(a, y) / len(data)
-        reg = 0.5 * (lmbda / len(data)) * sum(
-            np.linalg.norm(w) ** 2 for w in self.weights
+        reg = (
+            0.5
+            * (lmbda / len(data))
+            * sum(np.linalg.norm(w) ** 2 for w in self.weights)
         )
         return float(cost + reg)
 

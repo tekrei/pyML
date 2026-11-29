@@ -20,9 +20,7 @@ def get_accuracy(
     total_count = len(actual_arr)
     wrong_count = int((actual_arr != pred_arr).sum())
     if verbose:
-        print(
-            f"Number of mislabeled points out of {total_count} points: {wrong_count}"
-        )
+        print(f"Number of mislabeled points out of {total_count} points: {wrong_count}")
     return (total_count - wrong_count) / total_count * 100.0
 
 
@@ -91,9 +89,7 @@ def display(
     prec = metrics.precision_score(
         actual, predictions, average="weighted", zero_division=0
     )
-    rec = metrics.recall_score(
-        actual, predictions, average="weighted", zero_division=0
-    )
+    rec = metrics.recall_score(actual, predictions, average="weighted", zero_division=0)
     f1 = metrics.f1_score(actual, predictions, average="weighted", zero_division=0)
     roc = roc_auc(actual, predictions)
 
