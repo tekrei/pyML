@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-29
+
+### Added
+- **Four New Model Implementations (`src/pyml/models/`):** Added `KNearestNeighbors` (`knn.py`), `KMeans` (`kmeans.py`), `GaussianNaiveBayes` (`naive_bayes.py`), and `DecisionTreeClassifier` (`decision_tree.py`) with unified `fit()` / `predict()` APIs and full unit test coverage in `tests/test_models.py`.
+- **CI/CD & Security Workflows (`.github/workflows/`):** Added `ci-security.yml` (Ruff lint/format, `pytest-cov` coverage reporting, `nbmake` notebook smoke tests, Bandit static analysis, and `pip-audit` CVE scanning) and `release.yml` for automated wheel/sdist releases on version tags.
+- **Dependabot & Pre-commit:** Added `.github/dependabot.yml` (weekly updates for `uv`, `github-actions`, and `devcontainers`) and `.pre-commit-config.yaml` for local Ruff and Bandit checks.
+- **Status Badges in `README.md`:** Added CI workflow, Ruff, `uv`, Python 3.12+, and Apache-2.0 badges.
+
+### Changed
+- **Safe `.npz` MNIST Dataset Loader (`utils/data.py`):** Replaced `pickle.load` on `mnist.pkl.gz` with `np.load(..., allow_pickle=False)` on `mnist.npz`, eliminating `S301` / `B301` / `B403` security warnings without suppression comments.
+- **Reproducible Decision Tree Notebook (`notebooks/decision_tree.ipynb`):** Replaced `random.randrange` with seeded `np.random.default_rng` to satisfy Ruff `S311` security rules.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

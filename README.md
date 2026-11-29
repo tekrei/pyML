@@ -1,29 +1,43 @@
-# pyML
+# pyml-primer
 
-An educational and reference Python library providing clean, from-scratch implementations of foundational Machine Learning algorithms.
+**Python Machine Learning Primer** — An educational and reference Python library providing clean, from-scratch implementations of foundational Machine Learning algorithms, accompanied by interactive Jupyter notebooks.
+
+[![CI, Ruff & Security](https://github.com/tekrei/pyml-primer/actions/workflows/ci-security.yml/badge.svg)](https://github.com/tekrei/pyml-primer/actions/workflows/ci-security.yml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Project Structure
 
 ```text
-pyml/
+pyml-primer/
 ├── .devcontainer/
-│   └── devcontainer.json        # VS Code Dev Container configuration powered by uv
+│   └── devcontainer.json          # VS Code Dev Container configuration powered by uv
+├── .github/
+│   ├── workflows/
+│   │   └── ci-security.yml        # Ruff, Pytest coverage, Notebook smoke tests & Bandit/pip-audit
+│   └── dependabot.yml             # Automated weekly dependency updates for uv, Actions & Dev Containers
 ├── src/
 │   └── pyml/
-│       ├── __init__.py          # Top-level package exports
-│       ├── models/              # Machine Learning model implementations
+│       ├── __init__.py            # Top-level package exports
+│       ├── models/                # Machine Learning model implementations
 │       │   ├── __init__.py
-│       │   ├── perceptron.py    # Single-layer Perceptron classifier
-│       │   ├── logistic.py      # Logistic Regression (Batch GD & Mini-Batch SGD)
-│       │   ├── svm.py           # Linear Support Vector Machine (Hinge Loss + L2)
+│       │   ├── perceptron.py      # Single-layer Perceptron classifier
+│       │   ├── logistic.py        # Logistic Regression (Batch GD & Mini-Batch SGD)
+│       │   ├── svm.py             # Linear Support Vector Machine (Hinge Loss + L2)
+│       │   ├── knn.py             # k-Nearest Neighbors classifier
+│       │   ├── kmeans.py          # K-Means clustering algorithm
+│       │   ├── naive_bayes.py     # Gaussian Naive Bayes classifier
+│       │   ├── decision_tree.py   # CART Decision Tree classifier (Gini impurity)
 │       │   ├── backpropagation.py # Single hidden-layer backpropagation neural network
-│       │   └── ffnn.py          # Multi-layer Feedforward Neural Network
-│       └── utils/               # Utility modules
+│       │   └── ffnn.py            # Multi-layer Feedforward Neural Network
+│       └── utils/                 # Utility modules
 │           ├── __init__.py
-│           ├── activations.py   # Sigmoid, derivative, and cost functions
-│           ├── data.py          # Dataset loading, splitting, and MNIST preparation
+│           ├── activations.py     # Sigmoid, derivative, and cost functions
+│           ├── data.py            # Dataset loading, splitting, and safe .npz MNIST loader
 │           └── metrics.py       # Accuracy, ROC-AUC, and confusion matrix plotting
-├── notebooks/                   # Interactive Jupyter Notebooks for tutorials & benchmarks
+├── notebooks/                     # Interactive Jupyter Notebooks for tutorials & benchmarks
 │   ├── backpropagation.ipynb
 │   ├── decision_tree.ipynb
 │   ├── feedforward.ipynb
@@ -36,16 +50,17 @@ pyml/
 │   ├── optimization.ipynb
 │   ├── perceptron.ipynb
 │   └── svm.ipynb
-├── examples/                    # Standalone runnable example scripts
+├── examples/                      # Standalone runnable example scripts
 │   ├── run_perceptron.py
 │   └── run_svm.py
-├── tests/                       # Automated unit tests (pytest)
+├── tests/                         # Automated unit tests (pytest)
 │   └── test_models.py
-├── data/                        # Sample CSV datasets
-├── CHANGELOG.md                 # Version history and release notes
-├── LICENSE                      # Apache-2.0 license
-├── LICENSE.spdx                 # SPDX license identifier
-├── pyproject.toml               # Project metadata and dependency configuration
+├── data/                          # Sample CSV datasets
+├── .pre-commit-config.yaml        # Local pre-commit hooks for Ruff & Bandit
+├── CHANGELOG.md                   # Version history and release notes
+├── LICENSE                        # Apache-2.0 license
+├── LICENSE.spdx                   # SPDX license identifier
+├── pyproject.toml                 # Project metadata, dependencies & tool configurations
 └── README.md
 ```
 
@@ -55,9 +70,9 @@ This project uses **[uv](https://docs.astral.sh/uv/)** for fast Python environme
 
 ### 1. Clone the Repository & Sync Dependencies
 
-Install core dependencies along with development tools (`pytest`, `ruff`) in a single command:
-
 ```bash
+git clone https://github.com/tekrei/pyml-primer.git
+cd pyml-primer
 uv sync
 ```
 
@@ -82,15 +97,21 @@ uv run python examples/run_svm.py
 uv run jupyter lab
 ```
 
-### 3. Testing & Code Quality (Linting / Formatting)
+### 3. Testing, Linting & Security Checks
 
 ```bash
-# Run unit tests
-uv run pytest
+# Run unit tests with code coverage
+uv run pytest -v --cov=pyml --cov-report=term-missing
 
 # Run linter and code formatter
 uv run ruff check .
 uv run ruff format .
+
+# Run static security scan (Bandit)
+uv run bandit -r src/ -c pyproject.toml
+
+# Install local git pre-commit hooks
+uv run pre-commit install
 ```
 
 ### 4. Managing Dependencies
@@ -105,12 +126,3 @@ uv add --dev <package-name>
 # Upgrade lockfile dependencies
 uv lock --upgrade
 ```
-
-## Highlights of v0.2.0 Improvements
-
-* **`src/pyml` Package Architecture:** Separated models (`models/`) and utilities (`utils/`) by responsibility, and organized all interactive notebooks under `notebooks/`.
-* **`ffnn.py`:** Added the missing `import json` statement, converted file operations to `with open(...)` context managers, and added `Network.load()` for model deserialization.
-* **`perceptron.py`:** Fixed the bias weight indexing bug (`weights[-1]` instead of `weights[i]`) and generalized training/prediction (`fit(X, y)` / `predict(X)`) to support arbitrary binary classification datasets rather than a hardcoded 2-input `OR` gate.
-* **`backpropagation.py`:** Fixed derivative computation by passing pre-activation values (`output_z`, `hidden_z`) rather than already-activated outputs to `sigmoid_prime()`, and vectorized forward/backward passes with NumPy.
-* **`svm.py`:** Aligned `predict()` output labels with the input label convention (`{0, 1}` or `{-1, 1}`) and stabilized epoch-level early stopping.
-* **`utils/metrics.py` & `utils/data.py`:** Fixed `euclidean()` to compute true L2 norm (`np.linalg.norm(x - y)`) and fixed the off-by-one sample omission in `split_dataset()`.

@@ -1,6 +1,10 @@
 from pyml.models import (
     SVM,
     Backpropagation,
+    DecisionTreeClassifier,
+    GaussianNaiveBayes,
+    KMeans,
+    KNearestNeighbors,
     LogisticRegression,
     Methods,
     Network,
@@ -29,6 +33,10 @@ from pyml.utils import (
 
 __all__ = [
     "Backpropagation",
+    "DecisionTreeClassifier",
+    "GaussianNaiveBayes",
+    "KMeans",
+    "KNearestNeighbors",
     "LogisticRegression",
     "Methods",
     "Network",
