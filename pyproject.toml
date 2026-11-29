@@ -43,7 +43,23 @@ line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit (security checks)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Allow assert statements in tests and standard notebook patterns
+"tests/**/*.py" = ["S101"]
+"notebooks/**/*.ipynb" = ["S101", "S301", "E501"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "notebooks"]
+skips = ["B101"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

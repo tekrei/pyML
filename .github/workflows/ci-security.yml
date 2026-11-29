@@ -1,0 +1,84 @@
+name: CI, Ruff & Security
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    # Weekly security audit for newly disclosed CVEs (Mondays at 06:00 UTC)
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  quality-and-tests:
+    name: Ruff Lint, Format & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --locked
+
+      - name: Run Ruff linter
+        run: uv run ruff check .
+
+      - name: Check Ruff formatting
+        run: uv run ruff format --check .
+
+      - name: Run unit tests (pytest)
+        run: uv run pytest -v
+
+  security-audit:
+    name: Security Checks (Bandit & pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --locked
+
+      - name: Static security analysis (Bandit)
+        run: uvx bandit -r src/ -c pyproject.toml
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: |
+          uv export --format requirements-txt --no-hashes -o requirements-audit.txt
+          uvx pip-audit -r requirements-audit.txt
+          rm -f requirements-audit.txt
+
+  codeql-analysis:
+    name: GitHub CodeQL Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
