@@ -106,13 +106,13 @@ class DecisionTreeClassifier:
 
     def _predict_row(self, node: _TreeNode, row: np.ndarray):
         while node.value is None:
-            assert node.feature_index is not None and node.threshold is not None
-            if row[node.feature_index] < node.threshold:
-                assert node.left is not None
-                node = node.left
-            else:
-                assert node.right is not None
-                node = node.right
+            if node.feature_index is not None and node.threshold is not None:
+                if row[node.feature_index] < node.threshold:
+                    if node.left is not None:
+                        node = node.left
+                else:
+                    if node.right is not None:
+                        node = node.right
         return node.value
 
     def predict(self, x: np.ndarray | list[list[float]]) -> np.ndarray:
