@@ -1,64 +1,116 @@
-# Machine Learning Implementations in Python
+# pyML
 
-This repository contains different machine learning algorithm implementations, inspired from resources. It is
-using [Jupyter notebooks](https://jupyter.org/) and [JupyterLab](http://jupyterlab.io/).
+An educational and reference Python library providing clean, from-scratch implementations of foundational Machine Learning algorithms.
 
-## Usage
+## Project Structure
 
-Install dependencies
+```text
+pyml/
+├── .devcontainer/
+│   └── devcontainer.json        # VS Code Dev Container configuration powered by uv
+├── src/
+│   └── pyml/
+│       ├── __init__.py          # Top-level package exports
+│       ├── models/              # Machine Learning model implementations
+│       │   ├── __init__.py
+│       │   ├── perceptron.py    # Single-layer Perceptron classifier
+│       │   ├── logistic.py      # Logistic Regression (Batch GD & Mini-Batch SGD)
+│       │   ├── svm.py           # Linear Support Vector Machine (Hinge Loss + L2)
+│       │   ├── backpropagation.py # Single hidden-layer backpropagation neural network
+│       │   └── ffnn.py          # Multi-layer Feedforward Neural Network
+│       └── utils/               # Utility modules
+│           ├── __init__.py
+│           ├── activations.py   # Sigmoid, derivative, and cost functions
+│           ├── data.py          # Dataset loading, splitting, and MNIST preparation
+│           └── metrics.py       # Accuracy, ROC-AUC, and confusion matrix plotting
+├── notebooks/                   # Interactive Jupyter Notebooks for tutorials & benchmarks
+│   ├── backpropagation.ipynb
+│   ├── decision_tree.ipynb
+│   ├── feedforward.ipynb
+│   ├── kmeans.ipynb
+│   ├── knn.ipynb
+│   ├── linear_regression.ipynb
+│   ├── logistic_regression.ipynb
+│   ├── model_comparison.ipynb
+│   ├── naive_bayes.ipynb
+│   ├── optimization.ipynb
+│   ├── perceptron.ipynb
+│   └── svm.ipynb
+├── examples/                    # Standalone runnable example scripts
+│   ├── run_perceptron.py
+│   └── run_svm.py
+├── tests/                       # Automated unit tests (pytest)
+│   └── test_models.py
+├── data/                        # Sample CSV datasets
+├── CHANGELOG.md                 # Version history and release notes
+├── LICENSE                      # Apache-2.0 license
+├── LICENSE.spdx                 # SPDX license identifier
+├── pyproject.toml               # Project metadata and dependency configuration
+└── README.md
+```
+
+## Installation & `uv` Workflow
+
+This project uses **[uv](https://docs.astral.sh/uv/)** for fast Python environment and dependency management.
+
+### 1. Clone the Repository & Sync Dependencies
+
+Install core dependencies along with development tools (`pytest`, `ruff`) in a single command:
 
 ```bash
-# create lockfile
-uv lock
-# sync dependencies
 uv sync
 ```
 
-Start JupyterLab
+To also install optional packages required to run the Jupyter notebooks (`jupyterlab`, `plotly`, `dash`):
 
 ```bash
+uv sync --extra notebooks
+```
+
+### 2. Running Examples & Notebooks
+
+Use `uv run` to execute commands inside the managed environment without manually activating a virtual environment:
+
+```bash
+# Run the Perceptron (OR gate) example
+uv run python examples/run_perceptron.py
+
+# Run the SVM benchmark on the Banknote dataset
+uv run python examples/run_svm.py
+
+# Launch JupyterLab
 uv run jupyter lab
 ```
 
-## Implemented Algorithms
+### 3. Testing & Code Quality (Linting / Formatting)
 
-- Comparison of various classification models
-  from [scikit-learn](http://scikit-learn.org/): [model_comparison.ipynb](./model_comparison.ipynb)
-- Optimization and root finding: [optimization.ipynb](./optimization.ipynb)
-  - [Gradient Descent](https://en.wikipedia.org/wiki/Gradient_descent)
-  - [Bisection Method](https://en.wikipedia.org/wiki/Bisection_method)
-  - [Secant Method](https://en.wikipedia.org/wiki/Secant_method)
-  - [Newton's Method](https://en.wikipedia.org/wiki/Newton%27s_method)
-- [Linear Regression](https://en.wikipedia.org/wiki/Linear_regression): [linear_regression.ipynb](./linear_regression.ipynb)
-- [K-Means](https://en.wikipedia.org/wiki/K-means_clustering): [kmeans.ipynb](./kmeans.ipynb)
-- [K-Nearest Neighbors](https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm):  [knn.ipynb](./knn.ipynb)
-- [Naive Bayes](https://en.wikipedia.org/wiki/Naive_Bayes_classifier):  [naive_bayes.ipynb](./naive_bayes.ipynb)
-- [Perceptron](https://en.wikipedia.org/wiki/Perceptron):  [perceptron.ipynb](./perceptron.ipynb)
-- [Backpropagation](https://en.wikipedia.org/wiki/Backpropagation):  [backpropagation.ipynb](./backpropagation.ipynb)
-- [Decision Tree](https://en.wikipedia.org/wiki/Decision_tree):  [decision_tree.ipynb](./decision_tree.ipynb)
-- [Logistic Regression](https://en.wikipedia.org/wiki/Logistic_regression):  [logistic_regression.ipynb](./logistic_regression.ipynb)
-- [Feedforward Neural Network](https://en.wikipedia.org/wiki/Feedforward_neural_network):  [feedforward.ipynb](./feedforward.ipynb)
-- [Support Vector Machine](https://en.wikipedia.org/wiki/Support-vector_machine): [svm.ipynb](./svm.ipynb)
+```bash
+# Run unit tests
+uv run pytest
 
-### Links & Resources
+# Run linter and code formatter
+uv run ruff check .
+uv run ruff format .
+```
 
-- [scikit-learn machine learning library for Python](http://scikit-learn.org/)
-- [An Introduction to Statistical Learning](http://www-bcf.usc.edu/~gareth/ISL/)
-- [The Elements of Statistical Learning](http://web.stanford.edu/~hastie/ElemStatLearn/)
-- [Introduction to Computation and Programming Using Python](https://mitpress.mit.edu/books/introduction-computation-and-programming-using-python-1)
-- [Algorithms From Scratch](http://machinelearningmastery.com/category/algorithms-from-scratch/)
-- [Kaggle](https://www.kaggle.com/)
-- [UCI Machine Learning Resources](https://archive.ics.uci.edu/ml/index.php)
+### 4. Managing Dependencies
 
-## Package management
+```bash
+# Add a runtime dependency
+uv add <package-name>
 
-We are using [uv](https://docs.astral.sh/uv/getting-started/) Python package and dependency
-manager.
+# Add a development dependency
+uv add --dev <package-name>
 
-- Init interactively `uv init`
-- Add package `uv add package-name`
-- Remove package `uv remove package-name`
-- Create lockfile `uv lock`
-- Update dependencies `uv sync`
-- Show available packages `uv show`
-- Run a command in the virtualenv `uv run command`
+# Upgrade lockfile dependencies
+uv lock --upgrade
+```
+
+## Highlights of v0.2.0 Improvements
+
+* **`src/pyml` Package Architecture:** Separated models (`models/`) and utilities (`utils/`) by responsibility, and organized all interactive notebooks under `notebooks/`.
+* **`ffnn.py`:** Added the missing `import json` statement, converted file operations to `with open(...)` context managers, and added `Network.load()` for model deserialization.
+* **`perceptron.py`:** Fixed the bias weight indexing bug (`weights[-1]` instead of `weights[i]`) and generalized training/prediction (`fit(X, y)` / `predict(X)`) to support arbitrary binary classification datasets rather than a hardcoded 2-input `OR` gate.
+* **`backpropagation.py`:** Fixed derivative computation by passing pre-activation values (`output_z`, `hidden_z`) rather than already-activated outputs to `sigmoid_prime()`, and vectorized forward/backward passes with NumPy.
+* **`svm.py`:** Aligned `predict()` output labels with the input label convention (`{0, 1}` or `{-1, 1}`) and stabilized epoch-level early stopping.
+* **`utils/metrics.py` & `utils/data.py`:** Fixed `euclidean()` to compute true L2 norm (`np.linalg.norm(x - y)`) and fixed the off-by-one sample omission in `split_dataset()`.

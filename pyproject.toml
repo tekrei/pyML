@@ -1,44 +1,50 @@
-[tool.pdm.build]
-includes = []
-[build-system]
-requires = ["pdm-backend"]
-build-backend = "pdm.backend"
-
 [project]
-authors = [
-    {name = "T. E. Kalayci"},
-]
-license = {text = "Apache-2.0"}
 name = "pyml"
-version = "0.1.0"
-description = "Simple project to implement various ML techniques"
-
+version = "0.2.0"
+description = "Educational and clean implementations of foundational Machine Learning algorithms in Python"
+readme = "README.md"
+authors = [
+    { name = "T. E. Kalayci", email = "tahirenes.kalayci@gmail.com" },
+]
+license = { text = "Apache-2.0" }
 requires-python = ">=3.12"
 dependencies = [
-    "numpy",
-    "pandas",
-    "requests",
-    "scipy",
-    "scikit-learn",
-    "dash",
-    "matplotlib",
-    "seaborn",
-    "plotly",
-    "jupyter",
-    "jupyterlab",
-    "notebook",
-    "ipympl",
-    "ipywidgets",
-    "jupyterlab-widgets",
-    "jupyterlab-code-formatter",
-    "lckr-jupyterlab-variableinspector",
-    "jupyterlab-execute-time",
-    "jupyterlab-git",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "scipy>=1.14.0",
+    "scikit-learn>=1.5.0",
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.2",
+    "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+notebooks = [
+    "jupyterlab>=4.2.0",
+    "plotly>=5.24.0",
+    "dash>=2.18.0",
 ]
 
 [dependency-groups]
 dev = [
-    "autopep8",
-    "black",
-    "isort",
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyml"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
