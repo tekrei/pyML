@@ -2295,7 +2295,7 @@ provides-extras = ["notebooks"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "bandit", extras = ["toml"], specifier = ">=1.8.0" },
+    { name = "bandit", extras = ["toml"], specifier = ">=1.9.4" },
     { name = "nbmake", specifier = ">=1.5.5" },
     { name = "pre-commit", specifier = ">=4.0.0" },
     { name = "pytest", specifier = ">=8.3.0" },
